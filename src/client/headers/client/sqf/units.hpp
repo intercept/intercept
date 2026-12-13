@@ -138,6 +138,7 @@ namespace intercept {
         bool is_player(const std::vector<object> &player_); 
         bool is_sprint_allowed(const object &value_);
         bool is_stamina_enabled(const object &value_);
+        bool is_switching_weapon(const object &value_);
         bool is_turned_out(const object &value_);
         bool is_uavconnected(const object &value_);
         bool is_walking(const object &value_);

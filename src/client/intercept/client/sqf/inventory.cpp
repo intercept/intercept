@@ -90,6 +90,14 @@ namespace intercept {
             host::functions.invoke_raw_binary(__sqf::binary__addmagazineturret__object__array__ret__nothing, obj_, params);
         }
 
+        void add_magazines_turret(const object &obj_, sqf_string_const_ref classname_, rv_turret_path turret_path_, int count_) {
+            game_value params{classname_,
+                              std::move(turret_path_),
+                              static_cast<float>(count_)};
+
+            host::functions.invoke_raw_binary(__sqf::binary__addmagazinesturret__object__array__ret__nothing, obj_, params);
+        }
+
         void add_weapon_turret(const object &obj_, sqf_string_const_ref classname_, rv_turret_path turret_path_) {
             game_value params{classname_,
                               std::move(turret_path_)};
@@ -320,6 +328,15 @@ namespace intercept {
         void remove_all_items_with_magazines(const object &value_) {
             __helpers::__empty_unary_object(__sqf::unary__removeallitemswithmagazines__object__ret__nothing, value_);
         }
+
+        void remove_all_magazines(const object &value_) {
+            __helpers::__empty_unary_object(__sqf::unary__removeallmagazines__object__ret__nothing, value_);
+        }
+
+        void remove_all_magazines_turret(const object &vehicle_, rv_turret_path turret_path_) {
+            host::functions.invoke_raw_binary(__sqf::binary__removeallmagazinesturret__object__array__ret__nothing, vehicle_, std::move(turret_path_));
+        }
+
         void remove_all_primary_weapon_items(const object &value_) {
             __helpers::__empty_unary_object(__sqf::unary__removeallprimaryweaponitems__object__ret__nothing, value_);
         }

@@ -57,6 +57,7 @@ namespace intercept {
 
         float server_time();
         sqf_return_string server_name();
+        rv_hashmap get_server_info();
 
         bool local(const object &value_);
         bool local(const group &value_);

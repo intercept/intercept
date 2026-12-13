@@ -234,6 +234,17 @@ namespace intercept {
             return __helpers::__retrieve_nular_bool(__sqf::nular__markasfinishedonsteam__ret__bool);
         }
 
+        sqf_return_string steam_game_recording_event(sqf_string_const_ref event_class_, float event_duration_, const std::vector<sqf_string> &event_arguments_, float start_offset_) {
+            auto_array<game_value> arguments(event_arguments_.begin(), event_arguments_.end());
+
+            game_value params{event_class_,
+                              event_duration_,
+                              std::move(arguments),
+                              start_offset_};
+
+            return host::functions.invoke_raw_unary(__sqf::unary__steamgamerecordingevent__array__ret__string, params);
+        }
+
         float mission_difficulty() {
             return __helpers::__retrieve_nular_number(__sqf::nular__missiondifficulty__ret__scalar);
         }

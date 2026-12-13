@@ -154,6 +154,8 @@ namespace intercept {
 
         float time_multiplier();
 
+        float ui_time();
+
         float date_to_number(int year_, int month_, int day_, int hour_, float minute_);
         rv_date number_to_date(int year_, float time_);
         rv_date date();

@@ -121,6 +121,7 @@ namespace intercept {
         void load_game();
         void log_entities();
         bool mark_as_finished_on_steam();
+        sqf_return_string steam_game_recording_event(sqf_string_const_ref event_class_, float event_duration_, const std::vector<sqf_string> &event_arguments_, float start_offset_);
         float mission_difficulty();
         void run_init_script();
         bool reversed_mouse_y();

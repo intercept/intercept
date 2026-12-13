@@ -92,6 +92,10 @@ namespace intercept {
             return __helpers::__retrieve_nular_number(__sqf::nular__timemultiplier__ret__scalar);
         }
 
+        float ui_time() {
+            return __helpers::__retrieve_nular_number(__sqf::nular__uitime__ret__scalar);
+        }
+
         float date_to_number(int year_, int month_, int day_, int hour_, float minute_) {
             game_value date{static_cast<float>(year_),
                              static_cast<float>(month_),

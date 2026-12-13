@@ -208,6 +208,10 @@ namespace intercept {
             return host::functions.invoke_raw_nular(__sqf::nular__servername__ret__string);
         }
 
+        rv_hashmap get_server_info() {
+            return host::functions.invoke_raw_nular(__sqf::nular__getserverinfo__ret__hashmap).to_hashmap();
+        }
+
         float estimated_end_server_time() {
             return __helpers::__retrieve_nular_number(__sqf::nular__estimatedendservertime__ret__scalar);
         }

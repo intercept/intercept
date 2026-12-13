@@ -456,6 +456,26 @@ namespace intercept {
             host::functions.invoke_raw_binary(__sqf::binary__drawellipse__control__array__ret__nothing, map_, std::move(params_right));
         }
 
+        void draw_x_polygon(const control &map_, int sides_, std::variant<std::reference_wrapper<const vector2>, std::reference_wrapper<const vector3>, std::reference_wrapper<const object>> center_, float radius_a_, float radius_b_, float angle_, const rv_color &color_, sqf_string_const_ref fill_texture_, bool align_with_map_) {
+            auto_array<game_value> params_right;
+            params_right.push_back(sides_);
+
+            switch (center_.index()) {
+                case 0: params_right.push_back(std::get<0>(center_).get()); break;
+                case 1: params_right.push_back(std::get<1>(center_).get()); break;
+                case 2: params_right.push_back(std::get<2>(center_).get()); break;
+            }
+
+            params_right.push_back(radius_a_);
+            params_right.push_back(radius_b_);
+            params_right.push_back(angle_);
+            params_right.push_back(color_);
+            params_right.push_back(fill_texture_);
+            params_right.push_back(align_with_map_);
+
+            host::functions.invoke_raw_binary(__sqf::binary__drawxpolygon__control__array__ret__nothing, map_, std::move(params_right));
+        }
+
         void draw_line(const control &map_, std::variant<std::reference_wrapper<const vector2>, std::reference_wrapper<const vector3>, std::reference_wrapper<const object>> from_, std::variant<std::reference_wrapper<const vector2>, std::reference_wrapper<const vector3>, std::reference_wrapper<const object>> to_, const rv_color &color_) {
             auto_array<game_value> params_right;
 

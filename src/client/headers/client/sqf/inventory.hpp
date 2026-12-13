@@ -167,6 +167,7 @@ namespace intercept {
         void add_magazine_cargo_global(const object &obj_, sqf_string_const_ref classname_, int count_);
         void add_magazines(const object &obj_, sqf_string_const_ref classname_, int count_);
         void add_magazine_turret(const object &obj_, sqf_string_const_ref classname_, rv_turret_path turret_path_, int ammocount_);
+        void add_magazines_turret(const object &obj_, sqf_string_const_ref classname_, rv_turret_path turret_path_, int count_);
         void add_weapon_turret(const object &obj_, sqf_string_const_ref classname_, rv_turret_path turret_path_);
         void add_weapon_cargo(const object &obj_, sqf_string_const_ref classname_, int count_);
         void add_weapon_cargo_global(const object &obj_, sqf_string_const_ref classname_, int count_);
@@ -219,6 +220,8 @@ namespace intercept {
         void remove_all_handgun_items(const object &value_);
         void remove_all_items(const object &value_);
         void remove_all_items_with_magazines(const object &value_);
+        void remove_all_magazines(const object &value_);
+        void remove_all_magazines_turret(const object &vehicle_, rv_turret_path turret_path_);
         void remove_all_primary_weapon_items(const object &value_);
         void remove_all_weapons(const object &value_);
         void remove_backpack(const object &value_);

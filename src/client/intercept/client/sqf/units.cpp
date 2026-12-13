@@ -286,6 +286,10 @@ namespace intercept {
             return __helpers::__bool_unary_object(__sqf::unary__isstaminaenabled__object__ret__bool, value_);
         }
 
+        bool is_switching_weapon(const object &value_) {
+            return __helpers::__bool_unary_object(__sqf::unary__isswitchingweapon__object__ret__bool, value_);
+        }
+
         bool is_turned_out(const object &value_) {
             return __helpers::__bool_unary_object(__sqf::unary__isturnedout__object__ret__bool, value_);
         }

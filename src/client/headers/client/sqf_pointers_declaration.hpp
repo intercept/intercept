@@ -2919,7 +2919,6 @@ static nular_function nular__missionprofilenamespace__ret__namespace;
 static nular_function nular__missionstart__ret__array;
 static nular_function nular__missionversion__ret__scalar;
 static nular_function nular__moonintensity__ret__scalar;
-static nular_function nular__mtjobtest__ret__bool;
 static nular_function nular__musicvolume__ret__scalar;
 static nular_function nular__netobjnull__ret__netobject;
 static nular_function nular__nextweatherchange__ret__scalar;

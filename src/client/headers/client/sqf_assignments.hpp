@@ -2919,7 +2919,6 @@ __sqf::nular__missionprofilenamespace__ret__namespace = (nular_function)host::fu
 __sqf::nular__missionstart__ret__array = (nular_function)host::functions.get_nular_function("missionstart"sv);
 __sqf::nular__missionversion__ret__scalar = (nular_function)host::functions.get_nular_function("missionversion"sv);
 __sqf::nular__moonintensity__ret__scalar = (nular_function)host::functions.get_nular_function("moonintensity"sv);
-__sqf::nular__mtjobtest__ret__bool = (nular_function)host::functions.get_nular_function("mtjobtest"sv);
 __sqf::nular__musicvolume__ret__scalar = (nular_function)host::functions.get_nular_function("musicvolume"sv);
 __sqf::nular__netobjnull__ret__netobject = (nular_function)host::functions.get_nular_function("netobjnull"sv);
 __sqf::nular__nextweatherchange__ret__scalar = (nular_function)host::functions.get_nular_function("nextweatherchange"sv);

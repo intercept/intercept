@@ -2917,7 +2917,6 @@ nular_function __sqf::nular__missionprofilenamespace__ret__namespace;
 nular_function __sqf::nular__missionstart__ret__array;
 nular_function __sqf::nular__missionversion__ret__scalar;
 nular_function __sqf::nular__moonintensity__ret__scalar;
-nular_function __sqf::nular__mtjobtest__ret__bool;
 nular_function __sqf::nular__musicvolume__ret__scalar;
 nular_function __sqf::nular__netobjnull__ret__netobject;
 nular_function __sqf::nular__nextweatherchange__ret__scalar;

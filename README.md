@@ -1,5 +1,5 @@
 ![Intercept](http://i.imgur.com/J0PC0G0.png)
-[![Build status](https://ci.appveyor.com/api/projects/status/508laymfxfnhpbp1/branch/master?svg=true)](https://ci.appveyor.com/project/Verox-/intercept-1irnq/branch/master) [![Discord](https://img.shields.io/badge/Discord-Join-darkviolet.svg)](https://discord.com/invite/qF5qUacg63)
+[![Discord](https://img.shields.io/badge/Discord-Join-darkviolet.svg)](https://discord.com/invite/qF5qUacg63)
 
 Intercept is a C/C++ binding interface to the Arma 3 engine (internally referred to as the Real Virtuality or RV engine). Its goal is to provide easy to use library for addon makers to develop addons in a native language, or to develop language extensions for the Arma 3 engine.
 
@@ -11,7 +11,9 @@ The Intercept library also provides raw C bindings to the C++ versions of SQF fu
 
 ## Installation
 
-You can find a basic tutorial on [how to build and install Intercept on our wiki](https://github.com/intercept/intercept/wiki/Building-and-installing-Intercept-from-source).
+Download the latest `@intercept` build from the [CI workflow artifacts](https://github.com/intercept/intercept/actions/workflows/ci.yml) and install it like any other Arma 3 mod: place the `@intercept` folder next to your Arma 3 executable, together with [CBA](https://github.com/CBATeam/CBA_A3/releases). The [Getting Started guide](https://github.com/intercept/intercept/wiki/Getting-Started) covers building and installing a plugin.
+
+To build from source: CMake builds the host/client libraries and [HEMTT](https://github.com/BrettMayson/HEMTT) (`hemtt build --release`) builds the `@intercept` mod — [`.github/workflows/ci.yml`](.github/workflows/ci.yml) has the exact commands.
 
 ## Technical Details
 

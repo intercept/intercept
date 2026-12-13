@@ -76,6 +76,8 @@ namespace intercept {
         object camera_on();
         object focus_on();
         bool can_unload_in_combat(const object &unit_);
+        sqf_return_string combat_pace(const object &soldier_);
+        sqf_return_string combat_pace(const object &soldier_, bool enable_, float duration_);
 
         void ais_finish_heal(const object &wounded_, const object &medic_, bool medic_can_heal_);
 
@@ -116,6 +118,8 @@ namespace intercept {
         object formation_leader(const object &value_);
         float get_anim_aim_precision(const object &value_);
         float get_anim_speed_coef(const object &value_);
+        std::vector<vector3> get_aim_direction_and_up(const object &soldier_, bool is_render_scope_);
+        std::vector<game_value> get_animations_queue(const object &entity_);
         float get_bleeding_remaining(const object &value_);
         float get_burning_value(const object &value_);
         float get_fatigue(const object &value_);
@@ -138,7 +142,7 @@ namespace intercept {
         bool is_player(const std::vector<object> &player_); 
         bool is_sprint_allowed(const object &value_);
         bool is_stamina_enabled(const object &value_);
-        bool is_switching_weapon(const object &value_);
+        sqf_return_string is_switching_weapon(const object &value_);
         bool is_turned_out(const object &value_);
         bool is_uavconnected(const object &value_);
         bool is_walking(const object &value_);

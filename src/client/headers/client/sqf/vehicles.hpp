@@ -257,8 +257,10 @@ namespace intercept {
         void set_ammo_on_pylon(const object &vehicle_, sqf_string_const_ref pylon_name_, int ammo_count_);
         void set_ammo_on_pylon(const object &vehicle_, int pylon_index_, int ammo_count_);
         bool set_pylon_loadout(const object &object_, game_value param_right);
+        game_value pylon_action(const object &vehicle_, const game_value &pylon_, sqf_string_const_ref action_path_, const game_value &arguments_);
         void set_pylons_priority(const object &object_, const std::vector<int> &priorities_);
         void set_vehicle_radar(const object &object_, int rules_);
+        std::vector<float> set_target_size(const object &vehicle_, const std::vector<float> &target_sizes_);
         void set_vehicle_receive_remote_targets(const object &vehicle_, bool receive_);
         void set_vehicle_report_own_position(const object &vehicle_, bool report_);
         void set_vehicle_report_remote_targets(const object &vehicle_, bool report_);
@@ -416,6 +418,7 @@ namespace intercept {
         void lock_cargo(const object &vehicle_, int index_, bool lock_);
         bool locked_turret(const object &vehicle_, const rv_turret_path &turret_path_);
         void lock_turret(const object &vehicle_, const rv_turret_path &turret_path_, bool lock_);
+        float enable_gun_stabilization(const object &vehicle_, float mode_, const rv_turret_path &turret_path_);
         void respawn_vehicle(const object &vehicle_, float delay_, int count_);
         void select_weapon_turret(const object &, sqf_string_const_ref weapon_, const rv_turret_path &turret_path_);
         void set_center_of_mass(const object &object_, const vector3 &offset_, float time_ = 0.f);
@@ -456,6 +459,8 @@ namespace intercept {
         void set_light_flare_max_distance(const object &value0_, float value1_);
         void set_light_flare_size(const object &value0_, float value1_);
         void set_light_intensity(const object &value0_, float value1_);
+        std::vector<game_value> get_light_info(const object &light_);
+        game_value get_light_info(const object &light_, float index_);
         void set_light_use_flare(const object &value0_, bool value1_);
         void set_light_ambient(const object &light_, float r_, float g_, float b_);
         void set_light_attenuation(const object &light_, float start_, float constant_, float linear_, float quadratic_, float hard_limit_start_, float hard_limit_end_);

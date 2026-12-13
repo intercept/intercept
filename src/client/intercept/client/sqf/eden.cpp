@@ -59,7 +59,7 @@ namespace intercept {
             return __helpers::__convert_to_vector<object>(host::functions.invoke_raw_nular(__sqf::nular__all3denentities__ret__array));
         }
         void do_eden_action(sqf_string_const_ref value_) {
-            host::functions.invoke_raw_unary(__sqf::unary__do3denaction__string__ret__nothing, value_);
+            host::functions.invoke_raw_unary(__sqf::unary__do3denaction__string_array__ret__nothing, value_);
         }
         void get_eden_grid(sqf_string_const_ref value_) {
             host::functions.invoke_raw_unary(__sqf::unary__get3dengrid__string__ret__scalar, value_);

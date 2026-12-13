@@ -28,6 +28,15 @@ namespace intercept {
             return __helpers::__bool_unary_object(__sqf::unary__canunloadincombat__object__ret__bool, unit_);
         }
 
+        sqf_return_string combat_pace(const object &soldier_) {
+            auto_array<game_value> empty_params;
+            return host::functions.invoke_raw_binary(__sqf::binary__combatpace__object__array__ret__string, soldier_, game_value(std::move(empty_params)));
+        }
+
+        sqf_return_string combat_pace(const object &soldier_, bool enable_, float duration_) {
+            return host::functions.invoke_raw_binary(__sqf::binary__combatpace__object__array__ret__string, soldier_, {enable_, duration_});
+        }
+
         void ais_finish_heal(const object &wounded_, const object &medic_, bool medic_can_heal_) {
             game_value params{wounded_,
                                medic_,
@@ -190,6 +199,14 @@ namespace intercept {
             return __helpers::__number_unary_object(__sqf::unary__getanimaimprecision__object__ret__scalar, value_);
         }
 
+        std::vector<vector3> get_aim_direction_and_up(const object &soldier_, bool is_render_scope_) {
+            return __helpers::__convert_to_vector<vector3>(host::functions.invoke_raw_unary(__sqf::unary__getaimdirectionandup__array__ret__array, {soldier_, is_render_scope_}));
+        }
+
+        std::vector<game_value> get_animations_queue(const object &entity_) {
+            return __helpers::__convert_to_vector<game_value>(host::functions.invoke_raw_unary(__sqf::unary__getanimationsqueue__object__ret__array, entity_));
+        }
+
         float get_anim_speed_coef(const object &value_) {
             return __helpers::__number_unary_object(__sqf::unary__getanimspeedcoef__object__ret__scalar, value_);
         }
@@ -286,8 +303,8 @@ namespace intercept {
             return __helpers::__bool_unary_object(__sqf::unary__isstaminaenabled__object__ret__bool, value_);
         }
 
-        bool is_switching_weapon(const object &value_) {
-            return __helpers::__bool_unary_object(__sqf::unary__isswitchingweapon__object__ret__bool, value_);
+        sqf_return_string is_switching_weapon(const object &value_) {
+            return __helpers::__string_unary_object(__sqf::unary__isswitchingweapon__object__ret__string, value_);
         }
 
         bool is_turned_out(const object &value_) {
@@ -327,7 +344,7 @@ namespace intercept {
         }
 
         bool move_in_any(const object &unit_, const object &vehicle_) {
-            return host::functions.invoke_raw_binary(__sqf::binary__moveinany__object__object__ret__bool, unit_, vehicle_);
+            return host::functions.invoke_raw_binary(__sqf::binary__moveinany__object__object_array__ret__bool, unit_, vehicle_);
         }
 
         void move_in_cargo(const object &unit_, const object &vehicle_, int cargo_index_) {

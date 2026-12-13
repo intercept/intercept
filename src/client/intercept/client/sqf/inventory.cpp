@@ -306,8 +306,8 @@ namespace intercept {
         void clear_weapon_cargo_global(const object &veh_) {
             __helpers::__empty_unary_object(__sqf::unary__clearweaponcargoglobal__object__ret__nothing, veh_);
         }
-        sqf_return_string handgun_magazine(const object &value_) {
-            return __helpers::__string_unary_object(__sqf::unary__handgunmagazine__object__ret__string, value_);
+        sqf_return_string_list handgun_magazine(const object &value_) {
+            return __helpers::__convert_to_vector<sqf_return_string>(host::functions.invoke_raw_unary(__sqf::unary__handgunmagazine__object__ret__array, value_));
         }
 
         sqf_return_string handgun_weapon(const object &value_) {
@@ -458,11 +458,11 @@ namespace intercept {
         }
 
         void add_weapon(const object &value0_, sqf_string_const_ref value1_) {
-            host::functions.invoke_raw_binary(__sqf::binary__addweapon__object__string__ret__nothing, value0_, value1_);
+            host::functions.invoke_raw_binary(__sqf::binary__addweapon__object__string_array__ret__nothing, value0_, value1_);
         }
 
         void add_weapon_global(const object &value0_, sqf_string_const_ref value1_) {
-            host::functions.invoke_raw_binary(__sqf::binary__addweaponglobal__object__string__ret__nothing, value0_, value1_);
+            host::functions.invoke_raw_binary(__sqf::binary__addweaponglobal__object__string_array__ret__nothing, value0_, value1_);
         }
 
         void assign_item(const object &value0_, sqf_string_const_ref value1_) {
@@ -518,11 +518,15 @@ namespace intercept {
         }
 
         void remove_weapon(const object &value0_, sqf_string_const_ref value1_) {
-            host::functions.invoke_raw_binary(__sqf::binary__removeweapon__object__string__ret__nothing, value0_, value1_);
+            host::functions.invoke_raw_binary(__sqf::binary__removeweapon__object__string_array__ret__nothing, value0_, value1_);
+        }
+
+        void remove_weapon_item(const object &unit_, sqf_string_const_ref muzzle_, sqf_string_const_ref magazine_) {
+            host::functions.invoke_raw_binary(__sqf::binary__removeweaponitem__object__array__ret__nothing, unit_, {muzzle_, magazine_});
         }
 
         void remove_weapon_global(const object &value0_, sqf_string_const_ref value1_) {
-            host::functions.invoke_raw_binary(__sqf::binary__removeweaponglobal__object__string__ret__nothing, value0_, value1_);
+            host::functions.invoke_raw_binary(__sqf::binary__removeweaponglobal__object__string_array__ret__nothing, value0_, value1_);
         }
 
         void select_weapon(const object &unit_, sqf_string_const_ref muzzle_) {
@@ -637,6 +641,10 @@ namespace intercept {
         }
         sqf_return_string_list primary_weapon_items(const object &unit_) {
             return __helpers::__convert_to_vector<sqf_return_string>(host::functions.invoke_raw_unary(__sqf::unary__primaryweaponitems__object__ret__array, unit_));
+        }
+
+        std::vector<game_value> compatible_weapons(sqf_string_const_ref name_) {
+            return __helpers::__convert_to_vector<game_value>(host::functions.invoke_raw_unary(__sqf::unary__compatibleweapons__string__ret__array, name_));
         }
 
         sqf_return_string_list primary_weapon_magazine(const object &unit_) {
@@ -983,7 +991,7 @@ namespace intercept {
         }
 
         std::vector<rv_throwable> throwables(const object &unit_) {
-            return __helpers::__convert_to_vector<rv_throwable>(host::functions.invoke_raw_unary(__sqf::unary__throwables__object__ret__array, unit_));
+            return __helpers::__convert_to_vector<rv_throwable>(host::functions.invoke_raw_unary(__sqf::unary__throwables__object_array__ret__array, unit_));
         }
 
         bool select_throwable(const object &unit_, sqf_string_const_ref muzzle_) {

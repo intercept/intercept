@@ -72,6 +72,9 @@ namespace intercept {
         sqf_return_string key_name(float value_);
         void remove_all_actions(const object &value_);
         void remove_action(const object &value0_, float value1_);
+        std::vector<float> shown_action();
+        std::vector<float> hidden_actions(const std::vector<float> &filter_);
+        void hide_actions(const game_value &mode_, const std::vector<float> &actions_);
         rv_action_params action_params(const object &entity_, int id_);
         void set_user_action_text(const object &object_, int action_index_, std::variant<std::string, rv_text> text_menu_, std::variant<std::string, rv_text> text_window_background_, std::variant<std::string, rv_text> text_window_foreground_);
 

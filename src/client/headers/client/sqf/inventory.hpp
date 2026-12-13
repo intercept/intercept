@@ -213,7 +213,7 @@ namespace intercept {
         void clear_weapon_cargo(const object &veh_);
         void clear_weapon_cargo_global(const object &veh_);
 
-        sqf_return_string handgun_magazine(const object &value_);
+        sqf_return_string_list handgun_magazine(const object &value_);
         sqf_return_string handgun_weapon(const object &value_);
 
         void remove_all_containers(const object &value_);
@@ -275,6 +275,7 @@ namespace intercept {
         void remove_primary_weapon_item(const object &value0_, sqf_string_const_ref value1_);
         void remove_secondary_weapon_item(const object &value0_, sqf_string_const_ref value1_);
         void remove_weapon(const object &value0_, sqf_string_const_ref value1_);
+        void remove_weapon_item(const object &unit_, sqf_string_const_ref muzzle_, sqf_string_const_ref magazine_);
         void remove_weapon_global(const object &value0_, sqf_string_const_ref value1_);
         void select_weapon(const object &unit_, sqf_string_const_ref muzzle_);
         bool select_weapon(const object &unit_, sqf_string_const_ref weapon_, sqf_string_const_ref muzzle_, sqf_string_const_ref fire_mode_);
@@ -309,6 +310,7 @@ namespace intercept {
         sqf_return_string_list primary_weapon_magazine(const object &unit_);
         sqf_return_string_list secondary_weapon_items(const object &unit_);
         sqf_return_string_list secondary_weapon_magazine(const object &unit_);
+        std::vector<game_value> compatible_weapons(sqf_string_const_ref name_);
 
         std::vector<rv_weapon_items> weapons_items(const object &obj_);
         std::vector<rv_weapon_items> weapons_items(const object &obj_, bool inc_muzzles_);

@@ -18,6 +18,10 @@ namespace intercept {
         void enable_cam_shake(bool value_) {
             __helpers::__empty_unary_bool(__sqf::unary__enablecamshake__bool__ret__nothing, value_);
         }
+
+        bool enable_free_look(bool enable_) {
+            return host::functions.invoke_raw_unary(__sqf::unary__enablefreelook__bool__ret__bool, enable_);
+        }
         bool cam_committed(const object &camera_) {
             return __helpers::__bool_unary_object(__sqf::unary__camcommitted__object__ret__bool, camera_);
         }

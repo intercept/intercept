@@ -274,6 +274,42 @@ namespace intercept {
             __helpers::__empty_unary_object(__sqf::unary__detach__object__ret__nothing, value_);
         }
 
+        void attach_child(const object &parent_, const object &child_, sqf_string_const_ref joint_type_, const game_value &local_frame_parent_, const game_value &local_frame_child_, const game_value &misc_flags_, const game_value &joint_description_) {
+            host::functions.invoke_raw_binary(__sqf::binary__attachchild__array__array__ret__nothing, {parent_, child_}, {joint_type_, local_frame_parent_, local_frame_child_, misc_flags_, joint_description_});
+        }
+
+        object child_attached(const object &parent_) {
+            return __helpers::__object_unary_object(__sqf::unary__childattached__object__ret__object, parent_);
+        }
+
+        void detach_child(const object &parent_) {
+            __helpers::__empty_unary_object(__sqf::unary__detachchild__object__ret__nothing, parent_);
+        }
+
+        object parent_attached(const object &child_) {
+            return __helpers::__object_unary_object(__sqf::unary__parentattached__object__ret__object, child_);
+        }
+
+        void set_joint_drive_angular_velocity(const object &joint_, const vector3 &velocity_) {
+            host::functions.invoke_raw_binary(__sqf::binary__setjointdriveangularvelocity__netobject_object__array__ret__nothing, joint_, velocity_);
+        }
+
+        void set_joint_drive_linear_velocity(const object &joint_, const vector3 &velocity_) {
+            host::functions.invoke_raw_binary(__sqf::binary__setjointdrivelinearvelocity__netobject_object__array__ret__nothing, joint_, velocity_);
+        }
+
+        void set_joint_drive_orientation(const object &joint_, float angle_, const vector3 &axis_) {
+            host::functions.invoke_raw_binary(__sqf::binary__setjointdriveorientation__netobject_object__array__ret__nothing, joint_, {angle_, axis_});
+        }
+
+        void set_joint_drive_orientation(const object &joint_, const vector3 &vector_dir_, const vector3 &vector_up_) {
+            host::functions.invoke_raw_binary(__sqf::binary__setjointdriveorientation__netobject_object__array__ret__nothing, joint_, {vector_dir_, vector_up_});
+        }
+
+        void set_joint_drive_position(const object &joint_, const vector3 &pos_) {
+            host::functions.invoke_raw_binary(__sqf::binary__setjointdriveposition__netobject_object__array__ret__nothing, joint_, pos_);
+        }
+
         void light_detach_object(const object &value_) {
             __helpers::__empty_unary_object(__sqf::unary__lightdetachobject__object__ret__nothing, value_);
         }

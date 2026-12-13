@@ -89,12 +89,21 @@ namespace intercept {
             return host::functions.invoke_raw_binary(__sqf::binary__setpylonloadout__object__array__ret__bool, object_, param_right);
         }
 
+        game_value pylon_action(const object &vehicle_, const game_value &pylon_, sqf_string_const_ref action_path_, const game_value &arguments_) {
+            return host::functions.invoke_raw_unary(__sqf::unary__pylonaction__array__ret__array, {vehicle_, pylon_, action_path_, arguments_});
+        }
+
         void set_pylons_priority(const object &object_, const std::vector<int> &priorities_) {
             host::functions.invoke_raw_binary(__sqf::binary__setpylonspriority__object__array__ret__nothing, object_, auto_array<game_value>(priorities_.begin(), priorities_.end()));
         }
 
         void set_vehicle_radar(const object &vehicle_, int rules_) {
             host::functions.invoke_raw_binary(__sqf::binary__setvehicleradar__object__scalar__ret__nothing, vehicle_, rules_);
+        }
+
+        std::vector<float> set_target_size(const object &vehicle_, const std::vector<float> &target_sizes_) {
+            game_value params(target_sizes_);
+            return __helpers::__convert_to_vector<float>(host::functions.invoke_raw_binary(__sqf::binary__settargetsize__object__array__ret__array, vehicle_, params));
         }
 
         void set_vehicle_receive_remote_targets(const object &vehicle_, bool receive_) {
@@ -519,7 +528,7 @@ namespace intercept {
         }
 
         float empty_positions(const object &value0_, sqf_string_const_ref value1_) {
-            return host::functions.invoke_raw_binary(__sqf::binary__emptypositions__object__string__ret__scalar, value0_, value1_);
+            return host::functions.invoke_raw_binary(__sqf::binary__emptypositions__object__string_array__ret__scalar, value0_, value1_);
         }
 
         void engine_on(const object &value0_, bool value1_) {
@@ -555,7 +564,7 @@ namespace intercept {
         }
 
         void limit_speed(const object &value0_, float value1_) {
-            host::functions.invoke_raw_binary(__sqf::binary__limitspeed__object__scalar__ret__nothing, value0_, value1_);
+            host::functions.invoke_raw_binary(__sqf::binary__limitspeed__object__bool_scalar__ret__nothing, value0_, value1_);
         }
 
         void lock(const object &value0_, bool value1_) {
@@ -820,6 +829,11 @@ namespace intercept {
             host::functions.invoke_raw_binary(__sqf::binary__lockturret__object__array__ret__nothing, vehicle_, {turret_path_, lock_});
         }
 
+        float enable_gun_stabilization(const object &vehicle_, float mode_, const rv_turret_path &turret_path_) {
+            game_value params{mode_, turret_path_};
+            return host::functions.invoke_raw_binary(__sqf::binary__enablegunstabilization__object__array__ret__scalar, vehicle_, params);
+        }
+
         void respawn_vehicle(const object &vehicle_, float delay_, int count_) {
             game_value params_right{delay_,
                                      count_};
@@ -964,6 +978,14 @@ namespace intercept {
             host::functions.invoke_raw_binary(__sqf::binary__setlightintensity__object__scalar__ret__nothing, value0_, value1_);
         }
 
+        std::vector<game_value> get_light_info(const object &light_) {
+            return __helpers::__convert_to_vector<game_value>(host::functions.invoke_raw_unary(__sqf::unary__getlightinfo__object__ret__array, light_));
+        }
+
+        game_value get_light_info(const object &light_, float index_) {
+            return host::functions.invoke_raw_binary(__sqf::binary__getlightinfo__object__scalar__ret__any, light_, index_);
+        }
+
         void set_light_use_flare(const object &value0_, bool value1_) {
             host::functions.invoke_raw_binary(__sqf::binary__setlightuseflare__object__bool__ret__nothing, value0_, value1_);
         }
@@ -981,7 +1003,7 @@ namespace intercept {
         }
 
         rv_uav_control uav_control(const object &uav_) {
-            return rv_uav_control(host::functions.invoke_raw_unary(__sqf::unary__uavcontrol__object__ret__array, uav_));
+            return rv_uav_control(host::functions.invoke_raw_unary(__sqf::unary__uavcontrol__object_array__ret__array, uav_));
         }
 
         bool is_vehicle_radar_on(const object &vehicle_) {
@@ -1000,7 +1022,7 @@ namespace intercept {
         }
 
         void trigger_ammo(const object &object_) {
-            __helpers::__empty_unary_object(__sqf::unary__triggerammo__object__ret__nothing, object_);
+            __helpers::__empty_unary_object(__sqf::unary__triggerammo__object_array__ret__nothing, object_);
         }
 
         side get_side(const object &object_) {

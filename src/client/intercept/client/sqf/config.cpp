@@ -203,7 +203,7 @@ namespace intercept {
                 host::functions.invoke_raw_unary(__sqf::unary__modparams__array__ret__array, {mod_class_, std::move(options)}));
         }
         sqf_return_string type_of(const object &value_) {
-            return __helpers::__string_unary_object(__sqf::unary__typeof__object__ret__string, value_);
+            return __helpers::__string_unary_object(__sqf::unary__typeof__object_control__ret__string, value_);
         }
 
         sqf_return_string get_text_raw(const config &config_) {

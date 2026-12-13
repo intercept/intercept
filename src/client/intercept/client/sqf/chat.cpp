@@ -52,7 +52,7 @@ namespace intercept {
         }
 
         void radio_channel_set_call_sign(float value0_, sqf_string_const_ref value1_) {
-            host::functions.invoke_raw_binary(__sqf::binary__radiochannelsetcallsign__scalar__string__ret__nothing, value0_, value1_);
+            host::functions.invoke_raw_binary(__sqf::binary__radiochannelsetcallsign__scalar__string_array__ret__nothing, value0_, value1_);
         }
 
         void radio_channel_set_label(float value0_, sqf_string_const_ref value1_) {
@@ -152,7 +152,7 @@ namespace intercept {
         }
 
         rv_channel_info radio_channel_info(float channelID_) {
-            return rv_channel_info(host::functions.invoke_raw_unary(__sqf::unary__radiochannelinfo__scalar__ret__array, channelID_));
+            return rv_channel_info(host::functions.invoke_raw_unary(__sqf::unary__radiochannelinfo__bool_scalar__ret__array, channelID_));
         }
 
         bool radio_enabled() {

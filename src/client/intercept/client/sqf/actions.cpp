@@ -140,6 +140,21 @@ namespace intercept {
             host::functions.invoke_raw_binary(__sqf::binary__removeaction__object__scalar__ret__nothing, value0_, value1_);
         }
 
+        std::vector<float> shown_action() {
+            return __helpers::__convert_to_vector<float>(host::functions.invoke_raw_nular(__sqf::nular__shownaction__ret__array));
+        }
+
+        std::vector<float> hidden_actions(const std::vector<float> &filter_) {
+            game_value filter_array(filter_);
+            return __helpers::__convert_to_vector<float>(host::functions.invoke_raw_unary(__sqf::unary__hiddenactions__array__ret__array, filter_array));
+        }
+
+        void hide_actions(const game_value &mode_, const std::vector<float> &actions_) {
+            game_value actions_array(actions_);
+            game_value params{mode_, actions_array};
+            host::functions.invoke_raw_unary(__sqf::unary__hideactions__array__ret__nothing, params);
+        }
+
         sqf_return_string key_image(float value_) {
             return host::functions.invoke_raw_unary(__sqf::unary__keyimage__string_scalar__ret__text, value_);
         }

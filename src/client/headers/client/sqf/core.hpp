@@ -184,7 +184,6 @@ namespace intercept {
 
         bool is_nil(const rv_namespace &namespace_, sqf_string_const_ref var_name_);
         bool is_nil(const object &obj_, sqf_string_const_ref var_name_);
-        bool is_nil(const group &group_, sqf_string_const_ref var_name_);
 
         bool is_nil(const display &display_, sqf_string_const_ref var_name_);
         bool is_nil(const team_member &team_member_, sqf_string_const_ref var_name_);

@@ -75,6 +75,15 @@ namespace intercept {
         void attach_to(const object &object1_, const object &object2_, const vector3 &offset_, sqf_string_const_ref memPoint_, bool follow_bone_ = false);
         void attach_to(const object &object1_, const object &object2_, const vector3 &offset_);
         void detach(const object &value_);
+        void attach_child(const object &parent_, const object &child_, sqf_string_const_ref joint_type_, const game_value &local_frame_parent_, const game_value &local_frame_child_, const game_value &misc_flags_, const game_value &joint_description_);
+        object child_attached(const object &parent_);
+        void detach_child(const object &parent_);
+        object parent_attached(const object &child_);
+        void set_joint_drive_angular_velocity(const object &joint_, const vector3 &velocity_);
+        void set_joint_drive_linear_velocity(const object &joint_, const vector3 &velocity_);
+        void set_joint_drive_orientation(const object &joint_, float angle_, const vector3 &axis_);
+        void set_joint_drive_orientation(const object &joint_, const vector3 &vector_dir_, const vector3 &vector_up_);
+        void set_joint_drive_position(const object &joint_, const vector3 &pos_);
         int get_cargo_index(const object &vehicle_, const object &unit_);
 
         std::vector<object> rope_segments(const object &rope_);

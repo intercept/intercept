@@ -450,12 +450,8 @@ namespace intercept {
             return host::functions.invoke_raw_binary(__sqf::binary__isnil__namespace__string__ret__bool, namespace_, var_name_);
         }
 
-        bool is_nil(const group &namespace_, sqf_string_const_ref var_name_) {
-            return host::functions.invoke_raw_binary(__sqf::binary__isnil__group__string__ret__bool, namespace_, var_name_);
-        }
-
         bool is_nil(const object &namespace_, sqf_string_const_ref var_name_) {
-            return host::functions.invoke_raw_binary(__sqf::binary__isnil__object__string__ret__bool, namespace_, var_name_);
+            return host::functions.invoke_raw_binary(__sqf::binary__isnil__control_object__string__ret__bool, namespace_, var_name_);
         }
 
         bool is_null(const object &value_) {

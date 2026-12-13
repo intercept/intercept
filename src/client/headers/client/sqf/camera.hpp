@@ -43,6 +43,7 @@ namespace intercept {
         void add_cam_shake(float power_, float duration_, float frequency_);
         void reset_cam_shake();
         void enable_cam_shake(bool value_);
+        bool enable_free_look(bool enable_);
 
         /* potential namespace: camera */
         bool cam_committed(const object &camera_);

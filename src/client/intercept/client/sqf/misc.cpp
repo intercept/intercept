@@ -524,7 +524,7 @@ namespace intercept {
         }
 
         void drop(const rv_particle_array &particle_array_) {
-            host::functions.invoke_raw_unary(__sqf::unary__drop__array__ret__nothing, particle_array_);
+            host::functions.invoke_raw_unary(__sqf::unary__drop__array__ret__object, particle_array_);
         }
 
         void set_particle_class(const object &particle_source_, sqf_string_const_ref particle_class_) {

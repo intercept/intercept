@@ -30,3 +30,7 @@ cmake_install.cmake
 install_manifest.txt
 compile_commands.json
 CTestTestfile.cmake
+build-win64/
+build-win32/
+build-linux64/
+*.tlog

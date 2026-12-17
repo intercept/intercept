@@ -58,9 +58,15 @@ namespace intercept {
             void set_operator(unary_operator* newOP) { _operator = newOP; }
             void set_name(r_string newOP) { _name = newOP; }
             void set_name2(r_string newOP) { _name2 = newOP; }
+#ifndef __linux__
             const r_string& get_description() const { return _description; }
             void set_description(r_string newOP) { _description = newOP; }
             void set_category(r_string newOP) { _category = newOP; }
+#else
+            const r_string& get_description() const { static const r_string empty; return empty; }
+            void set_description(r_string) {}
+            void set_category(r_string) {}
+#endif
         };
         class gsOperator : public gsFuncBase {
         public:
@@ -83,9 +89,15 @@ namespace intercept {
             void set_operator(binary_operator* newOP) { _operator = newOP; }
             void set_name(r_string newOP) { _name = newOP; }
             void set_name2(r_string newOP) { _name2 = newOP; }
+#ifndef __linux__
             const r_string& get_description() const { return _description; }
             void set_description(r_string newOP) { _description = newOP; }
             void set_category(r_string newOP) { _category = newOP; }
+#else
+            const r_string& get_description() const { static const r_string empty; return empty; }
+            void set_description(r_string) {}
+            void set_category(r_string) {}
+#endif
         };
         class gsNular : public gsFuncBase {
         public:
@@ -106,9 +118,15 @@ namespace intercept {
             void set_operator(nular_operator* newOP) { _operator = newOP; }
             void set_name(r_string newOP) { _name = newOP; }
             void set_name2(r_string newOP) { _name2 = newOP; }
+#ifndef __linux__
             const r_string& get_description() const { return _description; }
             void set_description(r_string newOP) { _description = newOP; }
             void set_category(r_string newOP) { _category = newOP; }
+#else
+            const r_string& get_description() const { static const r_string empty; return empty; }
+            void set_description(r_string) {}
+            void set_category(r_string) {}
+#endif
         };
 
         class game_functions : public auto_array<gsFunction>, public gsFuncBase {

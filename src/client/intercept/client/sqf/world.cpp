@@ -700,7 +700,7 @@ namespace intercept {
 
         rv_camera_info::rv_camera_info(const game_value &gv_) : camera{gv_[0]},
                                                                 r2t_infos{__helpers::__convert_to_vector<r2t>(gv_[1])},
-                                                                effect_name{gv_[3]},
+                                                                effect_name(static_cast<sqf_string>(gv_[3])),
                                                                 ti_index{gv_[5]},
                                                                 view_mode{gv_[4]},
                                                                 is_primary{gv_[2]} {

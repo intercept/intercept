@@ -28,27 +28,23 @@ if((CMAKE_CXX_COMPILER_ID MATCHES "Clang") OR (CMAKE_CXX_COMPILER_ID MATCHES "GN
 	target_compile_options(
 		${INTERCEPT_EXTENSION_NAME} PRIVATE 
 		"$<$<CONFIG:Release>:-O3>"
-		"$<$<CONFIG:Release>:-s>"
 		"-fPIC"
 		"-fpermissive"
 		"-pthread"
-		"-static-libgcc"
-		"-static-libstdc++"
-		"-static"
 		"-Wno-ignored-attributes"
 		"$<$<CONFIG:Release>:-ffunction-sections>"
 		"$<$<CONFIG:Release>:-fdata-sections>"
 	)
-	target_link_options(${INTERCEPT_EXTENSION_NAME} PRIVATE "-fPIC"
-	"$<$<CONFIG:Release>:-Wl,--gc-sections>"
-	"$<$<OR:$<CONFIG:Release>>:-Wl,--strip-all>"
-	"-Wl,-rpath,$ORIGIN"
-	) 
-	set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
-
-	target_link_libraries(${INTERCEPT_EXTENSION_NAME} "libstdc++.a")
+	target_link_options(${INTERCEPT_EXTENSION_NAME} PRIVATE
+		"-fPIC"
+		"-static-libgcc"
+		"-static-libstdc++"
+		"$<$<CONFIG:Release>:-Wl,--gc-sections>"
+		"$<$<CONFIG:Release>:-Wl,--strip-all>"
+		"-Wl,-rpath,$ORIGIN"
+	)
 	find_package (Threads)
-	target_link_libraries (${INTERCEPT_EXTENSION_NAME} ${CMAKE_THREAD_LIBS_INIT})
+	target_link_libraries (${INTERCEPT_EXTENSION_NAME} ${CMAKE_THREAD_LIBS_INIT} dl)
 else()
 	target_compile_options(
 		${INTERCEPT_EXTENSION_NAME} PRIVATE 

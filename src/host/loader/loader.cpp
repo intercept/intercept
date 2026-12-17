@@ -135,7 +135,7 @@ namespace intercept {
     {
 #ifdef __linux__
         auto future_stringOffset = std::async([&]() {
-            auto offs = findInMemory("12MemFunction", 13);
+            auto offs = memorySections.findInMemory("12MemFunction", 13);
 #ifdef LOADER_DEBUG
             auto prefix = "intercept::loader";
             fprintf(stderr, "%s: stringSearch: %s\n%s: stringOffset: %p\n", prefix, "12MemFunction", prefix, offs);
@@ -209,11 +209,11 @@ namespace intercept {
                     return vtableStart;
                 }
 
-                auto ref = findInMemory(reinterpret_cast<char*>(&stringOffset), sizeof(uintptr_t));
+                auto ref = memorySections.findInMemory(reinterpret_cast<char*>(&stringOffset), sizeof(uintptr_t));
                 if (!ref) return 0;
                 // find who points to the address after, there should only be one
                 ref += 8;
-                ref = findInMemory(reinterpret_cast<char*>(&ref), sizeof(uintptr_t));
+                ref = memorySections.findInMemory(reinterpret_cast<char*>(&ref), sizeof(uintptr_t));
                 if (!ref) return 0;
                 return ref - 0x108;
 #else
@@ -257,8 +257,8 @@ namespace intercept {
 #else
 
 #ifdef __linux__
-        //auto future_poolFuncAlloc = std::async([&]() {return memorySections.findInMemoryPattern("", ""); });
-        //auto future_poolFuncDealloc = std::async([&]() {return memorySections.findInMemoryPattern("\x56\x53\x83\xec\x00\x8b\x44\x24\x00\x8b\x74\x24\x00\x85\xc0\x0f\x84\x00\x00\x00\x00\x8b\x18\x8b\x0b\x85\xc9\x0f\x85\x00\x00\x00\x00\x8b\x53\x00\x89\x10\x89\x43\x00\x89\x58\x00\x83\x6b\x00\x00\x0f\x94\xc0\x85\xd2\x0f\x84\x00\x00\x00\x00\x84\xc0\x74\x00\x8b\x43\x00\x8b\x53\x00\x89\x10\x8b\x53\x00\x89\x42\x00\xc7\x43\x00\x00\x00\x00\x00\x83\x6e\x00\x00\x8b\x56\x00\x8d\x43\x00\x89\x02\x89\x53\x00\x8d\x56\x00\x89\x53\x00\x83\x46\x00\x00\x89\x46", "xxxx?xxx?xxx?xxxx????xxxxxxxx????xx?xxxx?xx?xx??xxxxxxx????xxx?xx?xx?xxxx?xx?xx?????xx??xx?xx?xxxx?xx?xx?xx??xx"); });
+        auto future_poolFuncAlloc = std::async(std::launch::deferred, []() -> uintptr_t { return 0; });
+        auto future_poolFuncDealloc = std::async(std::launch::deferred, []() -> uintptr_t { return 0; });
 #else
         auto future_poolFuncAlloc = std::async([&]() { return memorySections.findInMemoryPattern("\x56\x8B\xF1\xFF\x46\x38\x8B\x46\x04\x3B\xC6\x74\x09\x85\xC0\x74\x05\x83\xC0\xF0\x75\x26\x8B\x4E\x10\x8D\x46\x0C\x3B\xC8\x74\x0B\x85\xC9\x74\x07\x8D\x41\xF0\x85\xC0\x75\x11", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"); });
         auto future_poolFuncDealloc = std::async([&]() { return memorySections.findInMemoryPattern("\x8B\x44\x24\x04\x85\xC0\x74\x09\x89\x44\x24\x04\xE9", "xxxxxxxxxxxxx"); });
@@ -495,10 +495,12 @@ namespace intercept {
     #endif
 
 
+    #ifndef __linux__
         if (!_allocator.poolFuncAlloc || !_allocator.poolFuncDealloc) {
             LOG(ERROR, "Loader failed on pool allocator");
             return false;
         }
+    #endif
         //#TODO check others
 
         return true;

@@ -201,7 +201,7 @@ namespace intercept {
             bool is_respawning;              // 10 - true if vehicle is currently in the respawn queue awaiting respawn.
             explicit rv_vehicle_respawn_info(const game_value &gv_) : respawn_unit{gv_[5]},
                                                                       respawn_side{gv_[7]},
-                                                                      respawn_marker_name{gv_[11]},
+                                                                      respawn_marker_name(static_cast<sqf_string>(gv_[11])),
                                                                       respawn_delay{gv_[0]},
                                                                       respawn_count{gv_[1]},
                                                                       respawn_mode{gv_[6]},

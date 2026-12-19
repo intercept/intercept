@@ -1,5 +1,6 @@
 #pragma once
 
+#include <regex>
 
 class MemorySection {
 public:

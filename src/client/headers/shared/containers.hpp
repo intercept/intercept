@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <optional>
 #include <cstring>
+#include <cstdint>
 #include <vector>
 
 #pragma push_macro("min")

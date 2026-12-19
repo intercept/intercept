@@ -135,7 +135,7 @@ namespace intercept {
     {
 #ifdef __linux__
         auto future_stringOffset = std::async([&]() {
-            auto offs = findInMemory("12MemFunction", 13);
+            auto offs = memorySections.findInMemory("12MemFunction", 13);
 #ifdef LOADER_DEBUG
             auto prefix = "intercept::loader";
             fprintf(stderr, "%s: stringSearch: %s\n%s: stringOffset: %p\n", prefix, "12MemFunction", prefix, offs);
@@ -209,11 +209,11 @@ namespace intercept {
                     return vtableStart;
                 }
 
-                auto ref = findInMemory(reinterpret_cast<char*>(&stringOffset), sizeof(uintptr_t));
+                auto ref = memorySections.findInMemory(reinterpret_cast<char*>(&stringOffset), sizeof(uintptr_t));
                 if (!ref) return 0;
                 // find who points to the address after, there should only be one
                 ref += 8;
-                ref = findInMemory(reinterpret_cast<char*>(&ref), sizeof(uintptr_t));
+                ref = memorySections.findInMemory(reinterpret_cast<char*>(&ref), sizeof(uintptr_t));
                 if (!ref) return 0;
                 return ref - 0x108;
 #else
@@ -257,6 +257,9 @@ namespace intercept {
 #else
 
 #ifdef __linux__
+        //No known patterns for the linux pool allocator yet, report "not found" (0) - the futures are never consumed on linux
+        auto future_poolFuncAlloc = std::async(std::launch::deferred, []() -> uintptr_t { return 0; });
+        auto future_poolFuncDealloc = std::async(std::launch::deferred, []() -> uintptr_t { return 0; });
         //auto future_poolFuncAlloc = std::async([&]() {return memorySections.findInMemoryPattern("", ""); });
         //auto future_poolFuncDealloc = std::async([&]() {return memorySections.findInMemoryPattern("\x56\x53\x83\xec\x00\x8b\x44\x24\x00\x8b\x74\x24\x00\x85\xc0\x0f\x84\x00\x00\x00\x00\x8b\x18\x8b\x0b\x85\xc9\x0f\x85\x00\x00\x00\x00\x8b\x53\x00\x89\x10\x89\x43\x00\x89\x58\x00\x83\x6b\x00\x00\x0f\x94\xc0\x85\xd2\x0f\x84\x00\x00\x00\x00\x84\xc0\x74\x00\x8b\x43\x00\x8b\x53\x00\x89\x10\x8b\x53\x00\x89\x42\x00\xc7\x43\x00\x00\x00\x00\x00\x83\x6e\x00\x00\x8b\x56\x00\x8d\x43\x00\x89\x02\x89\x53\x00\x8d\x56\x00\x89\x53\x00\x83\x46\x00\x00\x89\x46", "xxxx?xxx?xxx?xxxx????xxxxxxxx????xx?xxxx?xx?xx??xxxxxxx????xxx?xx?xx?xxxx?xx?xx?????xx??xx?xx?xxxx?xx?xx?xx??xx"); });
 #else
@@ -495,10 +498,12 @@ namespace intercept {
     #endif
 
 
+    #ifndef __linux__
         if (!_allocator.poolFuncAlloc || !_allocator.poolFuncDealloc) {
             LOG(ERROR, "Loader failed on pool allocator");
             return false;
         }
+    #endif
         //#TODO check others
 
         return true;

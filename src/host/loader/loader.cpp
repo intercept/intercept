@@ -47,8 +47,9 @@ namespace intercept {
 
     bool loader::get_function(std::string_view function_name_, unary_function & function_, std::string_view arg_signature_) {
         if (const auto it = _unary_operators.find(function_name_); it != _unary_operators.end()) {
-            for (const auto op : it->second) {
-                if (op.op->get_arg_type().type().count(arg_signature_)) {
+            for (const auto &op : it->second) {
+                const auto op_rhs_type = op.op->get_arg_type().type();
+                if (op_rhs_type.count(arg_signature_) || op_rhs_type.count("ANY"sv)) {
                     function_ = reinterpret_cast<unary_function>(op.op->procedure_addr);
                     return true;
                 }
@@ -76,8 +77,10 @@ namespace intercept {
 
     bool loader::get_function(std::string_view function_name_, binary_function & function_, std::string_view arg1_signature_, std::string_view arg2_signature_) {
         if (const auto it = _binary_operators.find(function_name_); it != _binary_operators.end()) {
-            for (const auto op : it->second) {
-                if (op.op->get_arg1_type().type().count(arg1_signature_) && op.op->get_arg2_type().type().count(arg2_signature_)) {
+            for (const auto &op : it->second) {
+                const auto op_lhs_type = op.op->get_arg1_type().type();
+                const auto op_rhs_type = op.op->get_arg2_type().type();
+                if ((op_lhs_type.count(arg1_signature_) || op_lhs_type.count("ANY"sv)) && (op_rhs_type.count(arg2_signature_) || op_rhs_type.count("ANY"sv))) {
                     function_ = reinterpret_cast<binary_function>(op.op->procedure_addr);
                     return true;
                 }

@@ -773,6 +773,7 @@ namespace intercept {
 #pragma optimize("", on)
 #endif  // ! __clang__
         };
+        static_assert(sizeof(game_value) == 16);
 
         class game_value_static : public game_value {
         public:
@@ -865,6 +866,7 @@ namespace intercept {
             //protected:
             //    static thread_local game_data_pool<game_data_number> _data_pool;
         };
+        static_assert(sizeof(game_data_number) == 0x20);
 
         class game_data_bool : public game_data {
         public:
@@ -883,6 +885,7 @@ namespace intercept {
             //protected:
             //    static thread_local game_data_pool<game_data_bool> _data_pool;
         };
+        static_assert(sizeof(game_data_bool) == 0x20);
 
         class game_data_hashmap : public game_data {
         public:
@@ -903,7 +906,14 @@ namespace intercept {
             static void operator delete(void* ptr_, std::size_t sz_);
         
             rv_hashmap data;
+            uint32_t flags{0};
         };
+        static_assert(sizeof(game_data_hashmap) == 0x30);
+        static_assert(sizeof(game_data_hashmap_pair<game_value>) == 32);
+#if _WIN64 || __X86_64__
+        //GCC packs auto_array's _maxItems into rv_array's tail padding, making it 16 bytes there
+        static_assert(sizeof(auto_array<game_data_hashmap_pair<game_value>>) == 24);
+#endif
 
         class game_data_array : public game_data {
         public:
@@ -921,10 +931,15 @@ namespace intercept {
             game_data_array& operator=(game_data_array&& move_) noexcept;
             ~game_data_array();
             auto_array<game_value> data;
+            uint8_t readonly{0};
             auto length() const { return data.size(); }
             static void* operator new(std::size_t sz_);
             static void operator delete(void* ptr_, std::size_t sz_);
         };
+#if _WIN64 || __X86_64__
+        //0x38 only with the 24-byte MSVC auto_array layout, see above
+        static_assert(sizeof(game_data_array) == 0x38);
+#endif
 
         class game_data_string : public game_data {
         public:
@@ -945,6 +960,7 @@ namespace intercept {
             //protected:
             //    static thread_local game_data_pool<game_data_string> _data_pool;
         };
+        static_assert(sizeof(game_data_string) == 0x20);
 
         class game_data_group : public game_data {
         public:

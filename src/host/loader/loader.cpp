@@ -7,6 +7,7 @@
 #include <cstring>
 #include <optional>
 #include <regex>
+#include <vector>
 #ifdef __linux__
 #include <dlfcn.h>
 #include <link.h>
@@ -46,8 +47,9 @@ namespace intercept {
 
     bool loader::get_function(std::string_view function_name_, unary_function & function_, std::string_view arg_signature_) {
         if (const auto it = _unary_operators.find(function_name_); it != _unary_operators.end()) {
-            for (const auto op : it->second) {
-                if (op.op->get_arg_type().type().count(arg_signature_)) {
+            for (const auto &op : it->second) {
+                const auto op_rhs_type = op.op->get_arg_type().type();
+                if (op_rhs_type.count(arg_signature_) || op_rhs_type.count("ANY"sv)) {
                     function_ = reinterpret_cast<unary_function>(op.op->procedure_addr);
                     return true;
                 }
@@ -75,8 +77,10 @@ namespace intercept {
 
     bool loader::get_function(std::string_view function_name_, binary_function & function_, std::string_view arg1_signature_, std::string_view arg2_signature_) {
         if (const auto it = _binary_operators.find(function_name_); it != _binary_operators.end()) {
-            for (const auto op : it->second) {
-                if (op.op->get_arg1_type().type().count(arg1_signature_) && op.op->get_arg2_type().type().count(arg2_signature_)) {
+            for (const auto &op : it->second) {
+                const auto op_lhs_type = op.op->get_arg1_type().type();
+                const auto op_rhs_type = op.op->get_arg2_type().type();
+                if ((op_lhs_type.count(arg1_signature_) || op_lhs_type.count("ANY"sv)) && (op_rhs_type.count(arg2_signature_) || op_rhs_type.count("ANY"sv))) {
                     function_ = reinterpret_cast<binary_function>(op.op->procedure_addr);
                     return true;
                 }
@@ -257,8 +261,11 @@ namespace intercept {
 #else
 
 #ifdef __linux__
+        //No known patterns for the linux pool allocator yet, report "not found" (0) - the futures are never consumed on linux
         auto future_poolFuncAlloc = std::async(std::launch::deferred, []() -> uintptr_t { return 0; });
         auto future_poolFuncDealloc = std::async(std::launch::deferred, []() -> uintptr_t { return 0; });
+        //auto future_poolFuncAlloc = std::async([&]() {return memorySections.findInMemoryPattern("", ""); });
+        //auto future_poolFuncDealloc = std::async([&]() {return memorySections.findInMemoryPattern("\x56\x53\x83\xec\x00\x8b\x44\x24\x00\x8b\x74\x24\x00\x85\xc0\x0f\x84\x00\x00\x00\x00\x8b\x18\x8b\x0b\x85\xc9\x0f\x85\x00\x00\x00\x00\x8b\x53\x00\x89\x10\x89\x43\x00\x89\x58\x00\x83\x6b\x00\x00\x0f\x94\xc0\x85\xd2\x0f\x84\x00\x00\x00\x00\x84\xc0\x74\x00\x8b\x43\x00\x8b\x53\x00\x89\x10\x8b\x53\x00\x89\x42\x00\xc7\x43\x00\x00\x00\x00\x00\x83\x6e\x00\x00\x8b\x56\x00\x8d\x43\x00\x89\x02\x89\x53\x00\x8d\x56\x00\x89\x53\x00\x83\x46\x00\x00\x89\x46", "xxxx?xxx?xxx?xxxx????xxxxxxxx????xx?xxxx?xx?xx??xxxxxxx????xxx?xx?xx?xxxx?xx?xx?????xx??xx?xx?xxxx?xx?xx?xx??xx"); });
 #else
         auto future_poolFuncAlloc = std::async([&]() { return memorySections.findInMemoryPattern("\x56\x8B\xF1\xFF\x46\x38\x8B\x46\x04\x3B\xC6\x74\x09\x85\xC0\x74\x05\x83\xC0\xF0\x75\x26\x8B\x4E\x10\x8D\x46\x0C\x3B\xC8\x74\x0B\x85\xC9\x74\x07\x8D\x41\xF0\x85\xC0\x75\x11", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"); });
         auto future_poolFuncDealloc = std::async([&]() { return memorySections.findInMemoryPattern("\x8B\x44\x24\x04\x85\xC0\x74\x09\x89\x44\x24\x04\xE9", "xxxxxxxxxxxxx"); });
@@ -299,6 +306,248 @@ namespace intercept {
         return {static_cast<uint8_t>(version2), static_cast<uint8_t>(version3), static_cast<uint32_t>(version)*1000 + version1};
 #endif
     }
+
+#if _WIN64 || __X86_64__
+    #pragma region Pooled block allocator
+    //! Newer engine builds allocate game_data types from a single pooled block allocator
+    //! instead of per-type pools. Detection is by code scan only - no type-descriptor
+    //! string may be relied on.
+
+    //! Category tags of the game_data family (278..318, 379..400) - disjoint from the
+    //! engine's other pool families, so a tag in these ranges identifies pooled game_data code.
+    constexpr bool sba_category_is_game_data(uint32_t cat) {
+        return (cat >= 278 && cat <= 318) || (cat >= 379 && cat <= 400);
+    }
+
+    //! Fallback category per intercept type, used when a create function yields none.
+    int sba_fallback_category(types::game_data_type type) {
+        using T = types::game_data_type;
+        switch (type) {
+        case T::ARRAY: return 278;
+        case T::BOOL: return 279;
+        case T::CODE: return 280;
+        case T::CONFIG: return 281;
+        case T::CONTROL: return 282;
+        case T::DIARY_RECORD: return 283;
+        case T::DISPLAY: return 284;
+        case T::GROUP: return 288;
+        case T::HASHMAP: return 289;
+        case T::NAMESPACE: return 292;
+        case T::NaN: return 293;
+        case T::NOTHING: return 295;
+        case T::OBJECT: return 296;
+        case T::SCALAR: return 297;
+        case T::SCRIPT: return 298;
+        case T::SIDE: return 299;
+        case T::STRING: return 300;
+        case T::SUBGROUP: return 301;
+        case T::TARGET: return 303;
+        case T::TASK: return 304;
+        case T::TEAM_MEMBER: return 305;
+        case T::TEXT: return 306;
+        case T::LOCATION: return 380;
+        case T::NetObject: return 381;
+        default: return 0; //ANY & friends have no pool category
+        }
+    }
+
+    struct sba_pool_info {
+        //! Scanned pool code found - this is a pooled-allocator engine
+        bool detected{false};
+        //! Discovery completed - instance usable, mirrors can be wired
+        bool found{false};
+        uintptr_t accessor{0};  //! pool accessor (function-local static)
+        uintptr_t instance{0};  //! live pool instance
+        int categories[static_cast<size_t>(types::game_data_type::end)]{};
+    };
+
+    //! Loader-owned handles wired into _poolAllocs in pooled-allocator mode - the shims
+    //! below recover the type from the handle pointer.
+    rv_pool_allocator sba_pool_mirrors[static_cast<size_t>(types::game_data_type::end)];
+
+    struct sba_pool_meta_entry {
+        int category{0};
+        size_t element_size{0};
+    };
+    sba_pool_meta_entry sba_pool_meta[static_cast<size_t>(types::game_data_type::end)];
+    uintptr_t sba_instance{0};
+
+    //! The scan accepts call targets that read the TLS index (gs:[58h]) near the top.
+    bool sba_is_magic_static_accessor(uintptr_t fn) {
+        static constexpr char shape[] = "\x65\x48\x8B\x04\x25\x58\x00\x00\x00";
+        const auto bytes = reinterpret_cast<const char*>(fn);
+        for (int i = 0; i < 0x50; i++)
+            if (std::memcmp(bytes + i, shape, sizeof(shape) - 1) == 0)
+                return true;
+        return false;
+    }
+
+    struct sba_scan_hit {
+        uintptr_t accessor{0};
+        int category{0};
+    };
+
+    //! Scan one function for the inlined pooled operator new the compiler generates:
+    //!   call <pool accessor>   ; may lazily create the pool
+    //!   mov  r8d, <category>   ; 41 B8 imm32
+    //! The accessor call always precedes its category setup, so the nearest preceding
+    //! TLS-shaped E8 of a category constant is the accessor.
+    sba_scan_hit sba_scan_function(uintptr_t fn, const MemorySections& sections) {
+        sba_scan_hit hit;
+        constexpr size_t window = 0x400; //deepest observed inlined operator new: +0x22e
+        const auto code = reinterpret_cast<const uint8_t*>(fn);
+        for (size_t i = 0; i + 6 <= window; i++) {
+            if (code[i] != 0x41 || code[i + 1] != 0xB8) continue;
+            uint32_t cat = 0;
+            std::memcpy(&cat, code + i + 2, sizeof(cat));
+            if (!sba_category_is_game_data(cat)) continue;
+            for (size_t back = 1; back <= 0x100 && i >= back; back++) {
+                const size_t j = i - back;
+                if (code[j] != 0xE8) continue;
+                int32_t rel = 0;
+                std::memcpy(&rel, code + j + 1, sizeof(rel));
+                const uintptr_t target = fn + j + 5 + rel;
+                if (!sections.IsInAnySection(target)) continue;
+                if (sba_is_magic_static_accessor(target)) {
+                    hit.accessor = target;
+                    hit.category = static_cast<int>(cat);
+                    return hit;
+                }
+            }
+        }
+        return hit;
+    }
+
+    //! SEH-guarded: a misidentified target must fail discovery, not crash the loader.
+    //! Safe once the engine is loaded - the accessor lazily creates the pool, thread-safe.
+    uintptr_t sba_call_accessor(uintptr_t accessor) {
+        typedef void* (*accessor_fn)();
+        __try {
+            return reinterpret_cast<uintptr_t>(reinterpret_cast<accessor_fn>(accessor)());
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            return 0;
+        }
+    }
+
+    //! Element size per game_data type. Clients pass an element count (the per-type engine
+    //! pools ignore it); the pooled allocator sizes blocks by bytes.
+    size_t sba_element_size(types::game_data_type type) {
+        switch (type) {
+        case types::game_data_type::ARRAY: return sizeof(game_data_array);
+        case types::game_data_type::HASHMAP: return sizeof(game_data_hashmap);
+        case types::game_data_type::SCALAR: return sizeof(game_data_number);
+        case types::game_data_type::BOOL: return sizeof(game_data_bool);
+        case types::game_data_type::STRING: return sizeof(game_data_string);
+        case types::game_data_type::CODE: return sizeof(game_data_code);
+        default: return 0;
+        }
+    }
+
+    //! Routing shims installed as poolFuncAlloc/poolFuncDealloc in pooled-allocator mode.
+    //! Clients call through these function pointers with the _poolAllocs handle as this;
+    //! the type is recovered from the handle, so client binaries need no pooling knowledge.
+    size_t sba_shim_index(const rv_pool_allocator* self) {
+        const auto idx = (reinterpret_cast<uintptr_t>(self) - reinterpret_cast<uintptr_t>(sba_pool_mirrors))
+            / sizeof(rv_pool_allocator);
+        return idx < static_cast<size_t>(types::game_data_type::end) ? idx : static_cast<size_t>(types::game_data_type::end);
+    }
+
+    void* __fastcall sba_shim_alloc(rv_pool_allocator* self, size_t /*count*/) {
+        const auto idx = sba_shim_index(self);
+        if (idx >= static_cast<size_t>(types::game_data_type::end))
+            return nullptr;
+        const auto& meta = sba_pool_meta[idx];
+        if (!meta.category || !meta.element_size || !sba_instance)
+            return nullptr;
+        const auto vtable = *reinterpret_cast<uintptr_t**>(sba_instance);
+        typedef void* (__fastcall* alloc_fn)(uintptr_t, size_t, uint32_t);
+        return reinterpret_cast<alloc_fn>(vtable[1])(sba_instance, meta.element_size, static_cast<uint32_t>(meta.category));
+    }
+
+    void __fastcall sba_shim_free(rv_pool_allocator* self, void* ptr) {
+        if (!ptr) return; //the pool's Free does not accept null
+        const auto idx = sba_shim_index(self);
+        if (idx >= static_cast<size_t>(types::game_data_type::end))
+            return;
+        const auto& meta = sba_pool_meta[idx];
+        if (!meta.category || !sba_instance)
+            return;
+        const auto vtable = *reinterpret_cast<uintptr_t**>(sba_instance);
+        typedef void (__fastcall* free_fn)(uintptr_t, void*, uint32_t);
+        reinterpret_cast<free_fn>(vtable[2])(sba_instance, ptr, static_cast<uint32_t>(meta.category));
+    }
+
+    sba_pool_info discover_sba_game_data_pool(const MemorySections& sections, game_state* gameState) {
+        sba_pool_info info;
+        //Pooled types inline their operator new into the create functions: scan for
+        //accessor+category pairs, the accessor all pooled types share wins the votes.
+        //rv_array's const begin() does not null-check _data - guard the empty case.
+        if (gameState->get_script_types().empty())
+            return info;
+        std::vector<std::pair<uintptr_t, int>> votes;
+        uintptr_t accessor = 0;
+        int bestVotes = 0;
+        for (auto& entry : gameState->get_script_types()) {
+            if (!entry || !entry->_createFunction) continue;
+            const auto hit = sba_scan_function(reinterpret_cast<uintptr_t>(entry->_createFunction), sections);
+            if (!hit.accessor) continue;
+            int myVotes = 0;
+            for (auto& v : votes) {
+                if (v.first != hit.accessor) continue;
+                v.second++;
+                myVotes = v.second;
+            }
+            if (!myVotes) {
+                votes.emplace_back(hit.accessor, 1);
+                myVotes = 1;
+            }
+            if (myVotes > bestVotes) {
+                bestVotes = myVotes;
+                accessor = hit.accessor;
+            }
+            if (hit.category) {
+                const auto type = types::__internal::game_datatype_from_string(entry->_name);
+                const auto idx = static_cast<size_t>(type);
+                if (type != types::game_data_type::end && !info.categories[idx])
+                    info.categories[idx] = hit.category;
+            }
+        }
+        if (!accessor)
+            return info; //older engine (or a pooled-allocator engine the scan missed - see caller)
+        info.detected = true;
+        info.accessor = accessor;
+
+        info.instance = sba_call_accessor(accessor);
+        if (!info.instance) {
+            LOG(ERROR, "Loader: pool accessor {:x} returned no instance", accessor);
+            return info;
+        }
+        //The instance is heap allocated; its vtable and the Alloc/Free slots must be in the image.
+        const auto vtable = *reinterpret_cast<uintptr_t**>(info.instance);
+        if (!vtable || !sections.IsInAnySection(reinterpret_cast<uintptr_t>(vtable))
+            || !sections.IsInAnySection(vtable[1]) || !sections.IsInAnySection(vtable[2])) {
+            LOG(ERROR, "Loader: pool instance {:x} failed vtable validation (vtable {:x})", info.instance, reinterpret_cast<uintptr_t>(vtable));
+            info.instance = 0;
+            return info;
+        }
+
+        for (auto& entry : gameState->get_script_types()) {
+            if (!entry) continue;
+            const auto type = types::__internal::game_datatype_from_string(entry->_name);
+            const auto idx = static_cast<size_t>(type);
+            if (type != types::game_data_type::end && !info.categories[idx])
+                info.categories[idx] = sba_fallback_category(type);
+        }
+
+        if (bestVotes < 2)
+            LOG(WARNING, "Loader: pool accessor consensus is weak ({} vote(s))", bestVotes);
+        LOG(INFO, "Loader: pooled block allocator - accessor {:x}, instance {:x}, vtable {:x}",
+            accessor, info.instance, reinterpret_cast<uintptr_t>(vtable));
+        info.found = true;
+        return info;
+    }
+    #pragma endregion
+#endif
 
 
     bool loader::do_function_walk(uintptr_t state_addr_) {
@@ -367,6 +616,11 @@ namespace intercept {
                     "\x4C\x89\x4C\x24\x00\x4C\x89\x44\x24\x00\x55\x56\x41\x56\x41\x57\x48\x8D\xAC\x24\x00\x00\x00\x00\x48\x81\xEC\x00\x00\x00\x00\x4C\x8B\xF1\x48\x8B\xF2\x49\x8B\x08\x48\x8D\x41\x00\x48\x85\xC9\x74\x00\x80\x38\x00\x75\x00\x41\x83\x79\x00\x00\x75\x00\x48\x8D\x05\x00\x00\x00\x00\x45\x33\xFF\x48\x89\x02\x48\x8B\xC6\x4C\x89\x7A\x00\x48\x81\xC4\x00\x00\x00\x00\x41\x5F\x41\x5E\x5E\x5D\xC3\x48\x89\x9C\x24\x00\x00\x00\x00\x48\x89\xBC\x24\x00\x00\x00\x00\x4C\x89\xA4\x24\x00\x00\x00\x00\x4C\x89\xAC\x24\x00\x00\x00\x00\x4C\x8B\xAD\x00\x00\x00\x00\x4D\x85\xED\x75\x00\x45\x38\xAE\x00\x00\x00\x00\x74\x09\x4C\x8D\x2D\x00\x00\x00\x00",
                     "xxxx?xxxx?xxxxxxxxxx????xxx????xxxxxxxxxxxx?xxxx?xxxx?xxx?xx?xxx????xxxxxxxxxxxx?xxx????xxxxxxxxxxx????xxxx????xxxx????xxxx????xxx????xxxx?xxx????xxxxx????");
 
+            if (!patternFindLoc) //profiling 154258 (reordered prologue and early-out path)
+                patternFindLoc = memorySections.findInMemoryPattern(
+                    "\x4C\x89\x4C\x24\x00\x4C\x89\x44\x24\x00\x55\x56\x41\x56\x41\x57\x48\x8D\xAC\x24\x00\x00\x00\x00\x48\x81\xEC\x00\x00\x00\x00\x48\x8B\xF1\x4C\x8B\xF2\x49\x8B\x08\x48\x8D\x41\x00\x48\x85\xC9\x74\x00\x80\x38\x00\x75\x00\x41\x83\x79\x00\x00\x75\x00\x48\x8D\x05\x00\x00\x00\x00\x45\x33\xFF\x48\x89\x02\x49\x8B\xC6\x4C\x89\x7A\x00\x48\x81\xC4\x00\x00\x00\x00\x41\x5F\x41\x5E\x5E\x5D\xC3\x48\x89\x9C\x24\x00\x00\x00\x00\x45\x33\xFF\x48\x89\xBC\x24\x00\x00\x00\x00\x4C\x89\xA4\x24\x00\x00\x00\x00\x4C\x89\xAC\x24\x00\x00\x00\x00\x4C\x8B\xAD\x00\x00\x00\x00\x4D\x85\xED\x0F\x85\x00\x00\x00\x00\x44\x38\xBE\x00\x00\x00\x00\x74\x00",
+                    "xxxx?xxxx?xxxxxxxxxx????xxx????xxxxxxxxxxxx?xxxx?xxxx?xxx?xx?xxx????xxxxxxxxxxxx?xxx????xxxxxxxxxxx????xxxxxxx????xxxx????xxxx????xxx????xxxxx????xxx????x?");
+
             return patternFindLoc;
         });
         //Checked on prof/non-prof
@@ -412,30 +666,55 @@ namespace intercept {
 
         DoCommandScanBase(*this, game_state_ptr);
 
+#if _WIN64 || __X86_64__
+        //Pooled-allocator mode: the shims below take over poolFuncAlloc/poolFuncDealloc.
+        const auto sba = discover_sba_game_data_pool(memorySections, game_state_ptr);
+        if (sba.detected && !sba.found) {
+            LOG(ERROR, "Loader failed on the pooled block allocator");
+            return false;
+        }
+        if (sba.found)
+            sba_instance = sba.instance;
+        else if (vBuild >= 154253)
+            //Pool-era engine without findable pool code: warn instead of misrouting silently.
+            LOG(WARNING, "Loader: engine build {} is at/after the pool allocator switch but no pool code found - legacy per-type routing may be wrong", vBuild);
+#endif
+
         //GameData pool allocators
         for (auto& entry : game_state_ptr->_scriptTypes) {
             if (!entry->_createFunction) continue; //Some types don't have create functions. Example: VECTOR.
         #if _WIN64 || __X86_64__
-            auto baseOffset = 0x7;
+            uintptr_t poolAlloc = 0;
+            if (sba.found) {
+                const auto type = types::__internal::game_datatype_from_string(entry->_name);
+                if (type != types::game_data_type::end) {
+                    auto& meta = sba_pool_meta[static_cast<size_t>(type)];
+                    meta.category = sba.categories[static_cast<size_t>(type)];
+                    meta.element_size = sba_element_size(type);
+                    poolAlloc = reinterpret_cast<uintptr_t>(&sba_pool_mirrors[static_cast<size_t>(type)]);
+                }
+            } else {
+                auto baseOffset = 0x7;
 
-            if (vc143Allocator)
-            {
-                if (entry->_name == "HASHMAP"sv)
-                    baseOffset = 0xAA;
+                if (vc143Allocator)
+                {
+                    if (entry->_name == "HASHMAP"sv)
+                        baseOffset = 0xAA;
+                    else
+                        baseOffset = 0xC;
+                }
                 else
-                    baseOffset = 0xC;
-            }
-            else
-            {
-                if (entry->_name == "CODE"sv)
-                    baseOffset += 2;
-                else if (entry->_name == "HASHMAP"sv)
-                    baseOffset = 0xA5;
-            }
+                {
+                    if (entry->_name == "CODE"sv)
+                        baseOffset += 2;
+                    else if (entry->_name == "HASHMAP"sv)
+                        baseOffset = 0xA5;
+                }
 
-            const auto instructionPointer = reinterpret_cast<uintptr_t>(entry->_createFunction) + baseOffset + 0x4;
-            const auto offset = *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(entry->_createFunction) + baseOffset);
-            uintptr_t poolAlloc = /*reinterpret_cast<uintptr_t>*/(instructionPointer + offset);
+                const auto instructionPointer = reinterpret_cast<uintptr_t>(entry->_createFunction) + baseOffset + 0x4;
+                const auto offset = *reinterpret_cast<uint32_t*>(reinterpret_cast<uintptr_t>(entry->_createFunction) + baseOffset);
+                poolAlloc = /*reinterpret_cast<uintptr_t>*/(instructionPointer + offset);
+            }
         #else
         #ifdef __linux__
             uintptr_t poolAlloc = 1;
@@ -463,8 +742,16 @@ namespace intercept {
         _sqf_register_funcs._gameState = state_addr_;
 
     #ifndef __linux__
-        _allocator.poolFuncAlloc = future_poolFuncAlloc.get();
-        _allocator.poolFuncDealloc = future_poolFuncDealloc.get();
+    #if _WIN64 || __X86_64__
+        if (sba.found) {
+            _allocator.poolFuncAlloc = reinterpret_cast<uintptr_t>(&sba_shim_alloc);
+            _allocator.poolFuncDealloc = reinterpret_cast<uintptr_t>(&sba_shim_free);
+        } else
+    #endif
+        {
+            _allocator.poolFuncAlloc = future_poolFuncAlloc.get();
+            _allocator.poolFuncDealloc = future_poolFuncDealloc.get();
+        }
     #endif
         _allocator.gameState = game_state_ptr;
 
@@ -496,7 +783,14 @@ namespace intercept {
 
 
     #ifndef __linux__
-        if (!_allocator.poolFuncAlloc || !_allocator.poolFuncDealloc) {
+        const bool poolFuncMissing = !_allocator.poolFuncAlloc || !_allocator.poolFuncDealloc;
+    #if _WIN64 || __X86_64__
+        //Pooled-allocator builds have no per-type pool functions to find - allocation
+        //routes through the pool instance instead (rv_pool_allocator).
+        if (poolFuncMissing && !sba.found) {
+    #else
+        if (poolFuncMissing) {
+    #endif
             LOG(ERROR, "Loader failed on pool allocator");
             return false;
         }

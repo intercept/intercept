@@ -34,8 +34,7 @@ MemorySections::MemorySections() {
 
         sections.emplace_back(sec);
 
-        printf("%-8s\t%x\t%x\t%x\n", Section->Name, Section->VirtualAddress,
-               Section->PointerToRawData, Section->SizeOfRawData);
+        printf("%-8s\t%x\t%x\t%x\n", Section->Name, Section->VirtualAddress, Section->PointerToRawData, Section->SizeOfRawData);
         Section++;
     }
 }

@@ -1,10 +1,10 @@
 #pragma once
-#include <cstdint>
 #include <string_view>
 #include <iostream>
 #include <algorithm>
 #include <optional>
 #include <cstring>
+#include <cstdint>
 #include <vector>
 
 #pragma push_macro("min")

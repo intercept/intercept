@@ -62,10 +62,6 @@ namespace intercept {
             const r_string& get_description() const { return _description; }
             void set_description(r_string newOP) { _description = newOP; }
             void set_category(r_string newOP) { _category = newOP; }
-#else
-            const r_string& get_description() const { static const r_string empty; return empty; }
-            void set_description(r_string) {}
-            void set_category(r_string) {}
 #endif
         };
         class gsOperator : public gsFuncBase {
@@ -93,10 +89,6 @@ namespace intercept {
             const r_string& get_description() const { return _description; }
             void set_description(r_string newOP) { _description = newOP; }
             void set_category(r_string newOP) { _category = newOP; }
-#else
-            const r_string& get_description() const { static const r_string empty; return empty; }
-            void set_description(r_string) {}
-            void set_category(r_string) {}
 #endif
         };
         class gsNular : public gsFuncBase {
@@ -122,10 +114,6 @@ namespace intercept {
             const r_string& get_description() const { return _description; }
             void set_description(r_string newOP) { _description = newOP; }
             void set_category(r_string newOP) { _category = newOP; }
-#else
-            const r_string& get_description() const { static const r_string empty; return empty; }
-            void set_description(r_string) {}
-            void set_category(r_string) {}
 #endif
         };
 

@@ -161,15 +161,15 @@ __attribute__((constructor))
     LOG(INFO, "Intercept DLL Loaded");
 }
 
-void
-#ifdef __linux__
-__attribute__((destructor))
-#endif
-CleanupLogging() {
-    if (logging::logfile)
+#ifndef __linux__
+void CleanupLogging() {
+    if (logging::logfile) {
         logging::logfile->flush();
+        logging::logfile.reset();
+    }
     spdlog::drop_all();
 }
+#endif
 
 #ifndef __linux__
 BOOL APIENTRY DllMain(HMODULE hModule,

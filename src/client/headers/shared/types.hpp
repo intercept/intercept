@@ -910,7 +910,10 @@ namespace intercept {
         };
         static_assert(sizeof(game_data_hashmap) == 0x30);
         static_assert(sizeof(game_data_hashmap_pair<game_value>) == 32);
+#if _WIN64 || __X86_64__
+        //GCC packs auto_array's _maxItems into rv_array's tail padding, making it 16 bytes there
         static_assert(sizeof(auto_array<game_data_hashmap_pair<game_value>>) == 24);
+#endif
 
         class game_data_array : public game_data {
         public:
@@ -933,7 +936,10 @@ namespace intercept {
             static void* operator new(std::size_t sz_);
             static void operator delete(void* ptr_, std::size_t sz_);
         };
+#if _WIN64 || __X86_64__
+        //0x38 only with the 24-byte MSVC auto_array layout, see above
         static_assert(sizeof(game_data_array) == 0x38);
+#endif
 
         class game_data_string : public game_data {
         public:

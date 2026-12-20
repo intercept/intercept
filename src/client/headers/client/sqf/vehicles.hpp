@@ -199,21 +199,21 @@ namespace intercept {
             bool use_respawn_marker_dir;     // 8 - align respawned vehicle with respawn marker direction or with wreck direction if no marker found or "INSTANT" mode is used. Otherwise, direction is random.;
             bool can_respawn;                // 9 - true if vehicle is respawnable (all conditions for respawn are ok);
             bool is_respawning;              // 10 - true if vehicle is currently in the respawn queue awaiting respawn.
-            explicit rv_vehicle_respawn_info(const game_value &gv_) : respawn_unit{gv_[5]},
-                                                                      respawn_side{gv_[7]},
-                                                                      respawn_marker_name{gv_[11]},
-                                                                      respawn_delay{gv_[0]},
-                                                                      respawn_count{gv_[1]},
-                                                                      respawn_mode{gv_[6]},
-                                                                      respawn_time_remaining{gv_[12]},
-                                                                      mission_respawn_delay{gv_[13]},
-                                                                      mission_respawn_mode{gv_[14]},
-                                                                      delete_old_wreck{gv_[2]},
-                                                                      respawn_on_server{gv_[3]},
-                                                                      respawn_flying{gv_[4]},
-                                                                      use_respawn_marker_dir{gv_[8]},
-                                                                      can_respawn{gv_[9]},
-                                                                      is_respawning{gv_[10]} {}
+            explicit rv_vehicle_respawn_info(const game_value &gv_) : respawn_unit(gv_[5]),
+                                                                      respawn_side(gv_[7]),
+                                                                      respawn_marker_name(gv_[11]),
+                                                                      respawn_delay(gv_[0]),
+                                                                      respawn_count(gv_[1]),
+                                                                      respawn_mode(gv_[6]),
+                                                                      respawn_time_remaining(gv_[12]),
+                                                                      mission_respawn_delay(gv_[13]),
+                                                                      mission_respawn_mode(gv_[14]),
+                                                                      delete_old_wreck(gv_[2]),
+                                                                      respawn_on_server(gv_[3]),
+                                                                      respawn_flying(gv_[4]),
+                                                                      use_respawn_marker_dir(gv_[8]),
+                                                                      can_respawn(gv_[9]),
+                                                                      is_respawning(gv_[10]) {}
         };
 
         struct rv_shot_info {

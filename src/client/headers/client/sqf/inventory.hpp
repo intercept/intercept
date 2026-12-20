@@ -147,10 +147,10 @@ namespace intercept {
             sqf_string muzzle_name;
             float world_id;
             float creator_id;
-            explicit rv_throwable(const game_value &gv_) : magazine_name{gv_[0]},
-                                                           muzzle_name{gv_[1]},
-                                                           world_id{gv_[2][0]},
-                                                           creator_id{gv_[2][1]} {}
+            explicit rv_throwable(const game_value &gv_) : magazine_name(gv_[0]),
+                                                           muzzle_name(gv_[1]),
+                                                           world_id(gv_[2][0]),
+                                                           creator_id(gv_[2][1]) {}
         };
 
 

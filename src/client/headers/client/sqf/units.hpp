@@ -388,11 +388,11 @@ namespace intercept {
 
         struct rv_player_target_lock {
             object target;     // the locked object;
-            config config;     // used weapon's CfgWeapons config;
+            types::config config;  // used weapon's CfgWeapons config;
             float lock_value;  // in range 0..1 where 1 is fully locked
-            explicit rv_player_target_lock(const game_value &gv_) : target{gv_[0]},
-                                                                    config{gv_[2]},
-                                                                    lock_value{gv_[1]} {}
+            explicit rv_player_target_lock(const game_value &gv_) : target(gv_[0]),
+                                                                    config(gv_[2]),
+                                                                    lock_value(gv_[1]) {}
         };
 
         rv_player_target_lock player_target_lock();

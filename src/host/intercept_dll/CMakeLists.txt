@@ -39,6 +39,7 @@ if((CMAKE_CXX_COMPILER_ID MATCHES "Clang") OR (CMAKE_CXX_COMPILER_ID MATCHES "GN
 		"-fPIC"
 		"-static-libgcc"
 		"-static-libstdc++"
+		"-Wl,--exclude-libs,libstdc++.a:libgcc.a"
 		"$<$<CONFIG:Release>:-Wl,--gc-sections>"
 		"$<$<CONFIG:Release>:-Wl,--strip-all>"
 		"-Wl,-rpath,$ORIGIN"

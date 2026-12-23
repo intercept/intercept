@@ -139,10 +139,10 @@ namespace intercept {
     {
 #ifdef __linux__
         auto future_stringOffset = std::async([&]() {
-            auto offs = memorySections.findInMemory("12MemFunction", 13);
+            auto offs = memorySections.findInMemory("12MemFunctions", 15);
 #ifdef LOADER_DEBUG
             auto prefix = "intercept::loader";
-            fprintf(stderr, "%s: stringSearch: %s\n%s: stringOffset: %p\n", prefix, "12MemFunction", prefix, offs);
+            fprintf(stderr, "%s: stringSearch: %s\n%s: stringOffset: %p\n", prefix, "12MemFunctions", prefix, reinterpret_cast<void*>(offs));
 #endif
             return offs;
         });
@@ -205,7 +205,8 @@ namespace intercept {
 
 
             return stringOffset;
-#elif _LINUX64
+#elif defined(_LINUX64) || (defined(__linux__) && defined(__x86_64__))
+                if (!stringOffset) return 0;
                 bool oldCompiler = *reinterpret_cast<uintptr_t*>(stringOffset - 8) == stringOffset;
 
                 if (oldCompiler) {
@@ -213,10 +214,20 @@ namespace intercept {
                     return vtableStart;
                 }
 
-                auto ref = memorySections.findInMemory(reinterpret_cast<char*>(&stringOffset), sizeof(uintptr_t));
-                if (!ref) return 0;
-                // find who points to the address after, there should only be one
-                ref += 8;
+                // Itanium C++ ABI layout:
+                // _ZTI12MemFunctions holds [type_info vtable, &_ZTS12MemFunctions]
+                // _ZTV12MemFunctions holds [offset_to_top, &_ZTI12MemFunctions, vtableSlot0...]
+                auto nameRef = memorySections.findInMemory(reinterpret_cast<char*>(&stringOffset), sizeof(uintptr_t));
+                if (!nameRef) return 0;
+
+                uintptr_t typeInfo = nameRef - sizeof(uintptr_t);
+                auto vtableTypeInfoSlot = memorySections.findInMemory(reinterpret_cast<char*>(&typeInfo), sizeof(uintptr_t));
+                if (vtableTypeInfoSlot) {
+                    return vtableTypeInfoSlot + sizeof(uintptr_t);
+                }
+
+                // Legacy heuristic fallback for older Linux server builds
+                auto ref = nameRef + 8;
                 ref = memorySections.findInMemory(reinterpret_cast<char*>(&ref), sizeof(uintptr_t));
                 if (!ref) return 0;
                 return ref - 0x108;
@@ -638,7 +649,15 @@ namespace intercept {
         uintptr_t allocatorVtablePtr = future_allocatorVtablePtr.get();
         DEBUG_PTR(allocatorVtablePtr);
 #ifdef __linux__
+        if (!allocatorVtablePtr) {
+            LOG(ERROR, "Loader failed to locate 12MemFunctions vtable");
+            return false;
+        }
         const char* test = getRTTIName((uintptr_t)(&allocatorVtablePtr));
+        if (strlen(test) == 0 || strcmp(test, "12MemFunctions") != 0) {
+            LOG(ERROR, "Loader failed RTTI verification on main allocator (got '{}')", test);
+            return false;
+        }
         assert(strcmp(test, "12MemFunctions") == 0);
 #else
         const char* test = getRTTIName((uintptr_t)(&allocatorVtablePtr));

@@ -22,7 +22,7 @@ namespace intercept {
             std::array<size_t,
 #if _WIN64 || __X86_64__
                        9 // Win64
-#elif defined(_LINUX64)
+#elif defined(_LINUX64) || (defined(__linux__) && defined(__x86_64__))
                        9 // Linux64
 #elif defined(__linux__)
                        8 // Linux32 //#UNTESTED! //#TODO drop linux32 support

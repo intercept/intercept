@@ -1,6 +1,13 @@
 #pragma once
 
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <optional>
 #include <regex>
+#include <string>
+#include <string_view>
+#include <vector>
 
 class MemorySection {
 public:
@@ -74,7 +81,7 @@ public:
         std::ifstream maps(path);
         std::string line;
         // example: 00400000-0040e000 r--p 00000000 00:27 1709145                            /opt/faststeam/steamapps/common/Arma 3 Server/arma3server_x64
-        const std::regex mapsPattern("^([0-9a-f]+)-([0-9a-f]+)\\s+(.{4})\\s+([0-9a-f]+)\\s+[0-9]+:[0-9]+\\s+[0-9]+\\s+(.*)$");
+        const std::regex mapsPattern("^([0-9a-fA-F]+)-([0-9a-fA-F]+)\\s+(.{4})\\s+([0-9a-fA-F]+)\\s+[0-9a-fA-F]+:[0-9a-fA-F]+\\s+[0-9]+\\s+(.*)$");
         std::smatch match;
         std::optional<std::string> firstModule = std::nullopt;
         while (std::getline(maps, line)) {

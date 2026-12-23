@@ -31,19 +31,19 @@ namespace intercept {
             float avg_bandwidth;            // 9 - 1
             float desync;                   // 9 - 2
             bool is_headless;               // 7 - whether or not this is a headless client (see hasInterface, isServer)
-            explicit rv_user_info(const game_value &gv_) : player_id{gv_[0]},
-                                                           player_uid{gv_[2]},
-                                                           soldier_name{gv_[3]},
-                                                           display_name{gv_[4]},
-                                                           steam_profile_name{gv_[5]},
-                                                           player_object{gv_[10]},
-                                                           owner{gv_[1]},
-                                                           client_state{gv_[6]},
-                                                           admin_state{gv_[8]},
-                                                           avg_ping{gv_[9][0]},
-                                                           avg_bandwidth{gv_[9][1]},
-                                                           desync{gv_[9][2]},
-                                                           is_headless{gv_[7]} {}
+            explicit rv_user_info(const game_value &gv_) : player_id(gv_[0]),
+                                                           player_uid(gv_[2]),
+                                                           soldier_name(gv_[3]),
+                                                           display_name(gv_[4]),
+                                                           steam_profile_name(gv_[5]),
+                                                           player_object(gv_[10]),
+                                                           owner(gv_[1]),
+                                                           client_state(gv_[6]),
+                                                           admin_state(gv_[8]),
+                                                           avg_ping(gv_[9][0]),
+                                                           avg_bandwidth(gv_[9][1]),
+                                                           desync(gv_[9][2]),
+                                                           is_headless(gv_[7]) {}
         };
 
         game_value remote_exec(sqf_string_const_ref function_name_, sqf_string_const_ref jip_id_);
